@@ -42,7 +42,7 @@ export const devices: Device[] = [
             slug: "k3s-control-plane",
             name: "k3s control-plane",
             detail:
-              "Runs k3s's embedded sqlite datastore and schedules every workload onto the two OCI worker VMs over Tailscale. This is the piece most sensitive to Tailscale relay/connectivity issues: if the mesh degrades to a relay, scheduling and pod-to-pod traffic both suffer. A real incident once saw the sqlite datastore bloat to several GB from revision-history churn on high-frequency keys (leases, Longhorn CRDs), pegging elitedesk's CPU near 100% on essentially idle workload. Fixed by keeping only the latest revision per key, cutting both the database size and CPU load roughly 15x. A handful of watchdogs now run automatically: one restarts Tailscale/k3s on relay issues, one clears stale Longhorn webhook registrations after a restart, one vacuums the sqlite datastore daily to keep it from bloating again. Day-to-day commands and Longhorn maintenance are documented separately rather than repeated here.",
+              "Runs k3s 1.36 with its embedded sqlite datastore and schedules every workload onto the two OCI worker VMs over Tailscale. This is the piece most sensitive to Tailscale relay/connectivity issues: if the mesh degrades to a relay, scheduling and pod-to-pod traffic both suffer. A real incident once saw the sqlite datastore bloat to several GB from revision-history churn on high-frequency keys (leases, Longhorn CRDs), pegging elitedesk's CPU near 100% on essentially idle workload. Fixed by keeping only the latest revision per key, cutting both the database size and CPU load roughly 15x. A handful of watchdogs now run automatically: one restarts Tailscale/k3s on relay issues, one clears stale Longhorn webhook registrations after a restart, one vacuums the sqlite datastore daily to keep it from bloating again. Day-to-day commands and Longhorn maintenance are documented separately rather than repeated here.",
           },
         ],
       },
@@ -53,7 +53,7 @@ export const devices: Device[] = [
             slug: "homepage",
             name: "Homepage",
             detail:
-              "The live dashboard, what you actually open from the Mac shortcut for a quick glance at everything. Services are Docker-label auto-discovered rather than hand-maintained in services.yaml, so a new container with the right labels shows up without an edit. Widgets poll live APIs (VPN status, the media stack, container management, uptime checks, LLM usage) directly, so what you see here reflects current state, not a cached snapshot.",
+              "The live dashboard, what you actually open from the Mac shortcut for a quick glance at everything. Services are Docker-label auto-discovered rather than hand-maintained in services.yaml, so a new container with the right labels shows up without an edit. Widgets poll live APIs (container management, system stats, LLM usage) directly, so what you see here reflects current state, not a cached snapshot.",
           },
           {
             slug: "gpu-proxy",
@@ -130,13 +130,19 @@ export const devices: Device[] = [
     os: "TrueNAS SCALE",
     why: "Highest-impact loss: the single most irreplaceable device in the homelab.",
     network:
-      "On the LAN and on Tailscale. elitedesk mounts it over NFS for media and backups.",
+      "On the LAN and on Tailscale. elitedesk mounts it over NFS.",
     items: [
+      {
+        slug: "restic-repository",
+        name: "restic repository",
+        detail:
+          "Encrypted nightly backups of the Docker hosts and the k3s state, with SQL dumps, a weekly restore test and alerts on stale or uncovered data. Important data also goes to Oracle Object Storage.",
+      },
       {
         slug: "truenas-backups",
         name: "Backups (k3s, elitedesk, Time Machine)",
         detail:
-          "ZFS-snapshotted daily, protects against accidental delete/corruption and ransomware-style mass-change, not disk failure (the mirror RAID1 pool already covers that separately). Added after the 2026-10-14 incident where Media/.env went missing with zero backup anywhere and had to be recovered from a single lucky one-off copy. Also the Time Machine target for the Mac.",
+          "ZFS-snapshotted daily, protects against accidental delete/corruption and ransomware-style mass-change, not disk failure (the mirror RAID1 pool already covers that separately). Added after the 2026-10-14 incident where an .env file went missing with zero backup anywhere and had to be recovered from a single lucky one-off copy. Also the Time Machine target for the Mac.",
       },
     ],
   },
@@ -179,6 +185,12 @@ export const devices: Device[] = [
         name: "MySQL",
         detail:
           "A Longhorn-backed PVC workload with its own daily backup job to TrueNAS, separate from Longhorn's in-cluster replication.",
+      },
+      {
+        slug: "oci-host-firewall",
+        name: "Host firewall",
+        detail:
+          "A small nftables service on each worker, in its own table so it does not touch the k3s, flannel or Tailscale rules.",
       },
       {
         slug: "oci-object-storage",

@@ -6,7 +6,7 @@ import { strings, type Lang } from "@/lib/strings";
 import { infraApi, type InfraNode, type K3sData, type PodInfo } from "@/lib/infra";
 
 const PHYSICAL_NODES = [
-  { key: "tselitedesk", hw: "HP EliteDesk 800 G2", os: "Ubuntu", services: ["Media stack", "gpu-proxy", "k3s control plane"] },
+  { key: "tselitedesk", hw: "HP EliteDesk 800 G2", os: "Ubuntu", services: ["Docker stacks", "gpu-proxy", "k3s control plane"] },
   { key: "tswindows11", hw: "Gaming PC (RTX 5080)", os: "Windows 11", services: ["llama.cpp (RTX 5080)", "GPU inference"] },
   { key: "tstruenas", hw: "Beelink ME Pro 2 · N95", os: "TrueNAS Scale", services: ["ZFS mirror RAID1", "4 TB storage", "NFS for k3s"] },
 ];
