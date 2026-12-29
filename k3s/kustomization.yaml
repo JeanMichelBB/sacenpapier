@@ -8,5 +8,5 @@ resources:
 
 images:
   - name: jeanmichelbb/hub
-    newTag: 5ecb577ea7326ee5c4e8ff5d5a3f9fe7eb8ece21
+    newTag: 1376844e3845c01e155f6857c1b865bbe87f69ab
     newName: jeanmichelbb/hub
