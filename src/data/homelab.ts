@@ -370,7 +370,7 @@ export const production = {
       slug: "homelab-dashboard",
       name: "homelab-dashboard",
       detail:
-        "A backend + frontend + redis deployment whose backend feeds hub's live homelab data (k3s nodes/pods) directly. Its own subdomain is effectively dead now. Traffic falls through to hub's wildcard ingress instead. Not wasted though: hub calls this backend directly (cluster-internal).",
+        "A backend and redis deployment that serves hub's live homelab data (k3s nodes and pods) at homelabapi.sacenpapier.org. It has no web UI of its own: the old dashboard frontend is removed.",
     },
     {
       slug: "argocd",
