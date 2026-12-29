@@ -3,7 +3,7 @@ export type Lang = "en" | "fr";
 export const strings = {
   en: {
     writingNav: "Writing",
-    tagline: "A homelab I built and operate (k3s, GitOps, observability) running four live products, documented in public when it breaks.",
+    tagline: "A homelab I built and operate (k3s, GitOps, observability) running five live products, documented in public when it breaks.",
     status: "Not actively job hunting, open to interesting conversations.",
     notFoundSuffix: "does not exist.",
     projects: "Projects",
@@ -39,7 +39,7 @@ export const strings = {
     aboutTitle: "About",
     aboutText: [
       "I'm a bilingual full-stack developer with an AEC in Analyste Programmeur (Programmer Analyst) from LaSalle College.",
-      "Before programming, I managed a Jean Coutu pharmacy and worked in photography and short films, different disciplines, but the same instinct: notice what's actually happening, not what's supposed to be happening. That's mostly what shows up on this site now: four live products, a homelab I run and occasionally break, and a public log of what went wrong and why.",
+      "Before programming, I managed a Jean Coutu pharmacy and worked in photography and short films, different disciplines, but the same instinct: notice what's actually happening, not what's supposed to be happening. That's mostly what shows up on this site now: five live products, a homelab I run and occasionally break, and a public log of what went wrong and why.",
     ],
     aboutProjectsTitle: "What's live",
     aboutStackTitle: "What I work with",
@@ -64,7 +64,7 @@ export const strings = {
   },
   fr: {
     writingNav: "Écrits",
-    tagline: "Un homelab que je construis et j'opère (k3s, GitOps, observabilité) faisant tourner quatre produits en ligne, documenté publiquement quand ça casse.",
+    tagline: "Un homelab que je construis et j'opère (k3s, GitOps, observabilité) faisant tourner cinq produits en ligne, documenté publiquement quand ça casse.",
     status: "Pas en recherche active d'emploi, ouvert aux discussions intéressantes.",
     notFoundSuffix: "n'existe pas.",
     projects: "Projets",
@@ -100,7 +100,7 @@ export const strings = {
     aboutTitle: "À propos",
     aboutText: [
       "Je suis développeur full-stack bilingue, avec une AEC en Analyste Programmeur du Collège Lasalle.",
-      "Avant la programmation, j'ai géré une pharmacie Jean Coutu et travaillé en photographie et courts métrages, des disciplines différentes, mais le même réflexe : remarquer ce qui se passe réellement, pas ce qui est censé se passer. C'est essentiellement ce qu'on retrouve sur ce site aujourd'hui : quatre produits en ligne, un homelab que je gère (et casse à l'occasion), et un journal public de ce qui a mal tourné et pourquoi.",
+      "Avant la programmation, j'ai géré une pharmacie Jean Coutu et travaillé en photographie et courts métrages, des disciplines différentes, mais le même réflexe : remarquer ce qui se passe réellement, pas ce qui est censé se passer. C'est essentiellement ce qu'on retrouve sur ce site aujourd'hui : cinq produits en ligne, un homelab que je gère (et casse à l'occasion), et un journal public de ce qui a mal tourné et pourquoi.",
     ],
     aboutProjectsTitle: "En ligne",
     aboutStackTitle: "Avec quoi je travaille",

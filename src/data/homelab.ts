@@ -33,7 +33,7 @@ export const devices: Device[] = [
     os: "Ubuntu Server 24.04",
     why: "Main server, does two separate jobs, split below.",
     network:
-      "Tailscale-only for normal access. nginx-proxy here routes *.sacenpapier.org. Everything else stays mesh-only.",
+      "Tailscale-only for normal access. k3s Traefik serves the public hostnames. Everything else stays mesh-only.",
     subgroups: [
       {
         name: "k3s control-plane",
@@ -59,13 +59,13 @@ export const devices: Device[] = [
             slug: "gpu-proxy",
             name: "gpu-proxy",
             detail:
-              "The LLM gateway: wakes the gaming PC over LAN Wake-on-LAN, reaches it over Tailscale SSH once up, and proxies chat requests to Ollama. Gaming-guarded: it polls the Windows session's lock state over the same SSH connection and refuses inference while a game is actually running, rather than relying on the PC to self-report. Deliberately read-only with respect to Windows' own sleep policy: it used to disable standby/hibernate for the session and run a keep-awake loop, but that subsystem caused two real bugs, so it was removed entirely; Windows' own standby timer is now the sole authority on when it actually sleeps. Ollama itself runs as a real Windows service (via NSSM) rather than a Scheduled Task, after the Scheduled Task approach was confirmed to fail permanently on a cold reboot with nobody logged in interactively.",
+              "The LLM gateway: wakes the gaming PC over LAN Wake-on-LAN, reaches it over Tailscale SSH once up, and proxies chat requests to llama.cpp, with Ollama kept as the rollback. Gaming-guarded: it polls the Windows session's lock state over the same SSH connection and refuses inference while a game is actually running, rather than relying on the PC to self-report. Deliberately read-only with respect to Windows' own sleep policy: it used to disable standby/hibernate for the session and run a keep-awake loop, but that subsystem caused two real bugs, so it was removed entirely; Windows' own standby timer is now the sole authority on when it actually sleeps. The model server runs as a real Windows service (via NSSM) rather than a Scheduled Task, after the Scheduled Task approach was confirmed to fail permanently on a cold reboot with nobody logged in interactively.",
           },
           {
             slug: "hermes-bob",
             name: "Hermes / Bob",
             detail:
-              "The devops agent (Hermes v0.14.0, bot name Bob). Discord was disabled deliberately and indefinitely (that channel was shared with a gaming friend group, and the goal was fully off it, not just quieter), so Hermes now communicates only over Telegram, the same channel Alertmanager's alerts land in. Two more AI backends sit behind the local Ollama model as fallbacks: OpenAI (cheap auxiliary model) and OpenRouter (used if the local provider fails entirely), switchable live via a chat command. SSH-backed terminal tool so it operates on the real host rather than an isolated sandbox, cron jobs for recurring checks, and persistent memory/session history. Own web dashboard for config, sessions, and memory.",
+              "Chat-only assistant. It was the devops agent until December 2026, when it was retired and then restored without any access to the hosts. Alerts and the daily report no longer depend on it.",
           },
           {
             slug: "searxng",
@@ -74,22 +74,10 @@ export const devices: Device[] = [
               "Self-hosted metasearch: aggregates results from other search engines without the tracking, used as a private search backend for other tools in the stack rather than a public-facing service.",
           },
           {
-            slug: "nginx-proxy",
-            name: "nginx-proxy",
-            detail:
-              "The reverse proxy in front of this host, routing *.sacenpapier.org subdomains (media services, Homepage) to the right local port, and handling the Let's Encrypt side of TLS. Kept deliberately general here rather than naming exact internals.",
-          },
-          {
-            slug: "cloudflare-ddns",
-            name: "Cloudflare DDNS",
-            detail:
-              "A plain systemd timer (not a container) running every 10 minutes, updating Cloudflare's DNS record for the house's current public IP. This is the thing that makes *.sacenpapier.org keep working on a residential connection with no static IP. Easy to miss when auditing via docker ps alone: it's host-level automation with no container footprint at all.",
-          },
-          {
             slug: "minecraft-bedrock",
-            name: "Minecraft Bedrock",
+            name: "Minecraft",
             detail:
-              "Currently paused, stopped for lack of available memory on elitedesk, not decommissioned. Also a systemd service, not Docker. Console/live-logs UI, plus a separate allowlist manager for adding/removing players. Has its own two systemd timers: one backs up the world on a schedule, the other checks for and applies server updates, both separate from this repo's own daily config backup. Provisioned via the repo's own Ansible playbook for standing up a fresh host.",
+              "Bedrock and Java servers in their own Docker Compose project, with backup and allowlist containers. Stopped on purpose since December 2026 to save resources, not decommissioned.",
           },
           {
             slug: "portainer-agent-elitedesk",
@@ -116,10 +104,10 @@ export const devices: Device[] = [
               "Per-container resource usage metrics (CPU, memory, network, disk IO per container), scraped by Prometheus on tspi alongside the host-level Glances/node data.",
           },
           {
-            slug: "promtail-elitedesk",
-            name: "Promtail",
+            slug: "alloy-elitedesk",
+            name: "Grafana Alloy",
             detail:
-              "Ships this host's Docker container logs and syslog to Loki on tspi. Had a real bug once: its tracked read-offset for /var/log/syslog can drift past the file's actual current size after a logrotate truncation with no error logged, silently stalling syslog ingestion for weeks. The NoSyslogLogsElitedesk alert now catches a recurrence within 15 minutes.",
+              "Ships this host's Docker logs and syslog to Loki on tspi. Replaced Promtail in December 2026.",
           },
           {
             slug: "nut-exporter",
@@ -142,7 +130,7 @@ export const devices: Device[] = [
     os: "TrueNAS SCALE",
     why: "Highest-impact loss: the single most irreplaceable device in the homelab.",
     network:
-      "LAN only, not on Tailscale, reachable only from inside the house network. elitedesk mounts it directly for media + backups.",
+      "On the LAN and on Tailscale. elitedesk mounts it over NFS for media and backups.",
     items: [
       {
         slug: "truenas-backups",
@@ -163,7 +151,13 @@ export const devices: Device[] = [
         slug: "opnsense-firewall",
         name: "Firewall + routing",
         detail:
-          "A transparent bridge firewall: every packet on the LAN passes through it, but it isn't acting as a traditional gateway IP for most devices. Its WebUI is reachable over Tailscale via `tailscale serve`, specifically because FreeBSD's Tailscale client is userspace-only and can't get its own mesh IP the normal way. A known upstream bug in its gateway API (opnsense-exporter's current_data_length parse error) is already filtered out of the alert rules so it can't falsely trip them; a weekly Hermes cron job watches for a real fix.",
+          "A transparent bridge firewall: every packet on the LAN passes through it, but it isn't acting as a traditional gateway IP for most devices. Its WebUI is reachable over Tailscale via `tailscale serve`, specifically because FreeBSD's Tailscale client is userspace-only and can't get its own mesh IP the normal way. A known upstream bug in its gateway API (opnsense-exporter's current_data_length parse error) is already filtered out of the alert rules so it can't falsely trip them.",
+      },
+      {
+        slug: "cloudflare-ddns",
+        name: "Cloudflare DDNS",
+        detail:
+          "OPNsense keeps the DNS records at Cloudflare pointed at the house's current public IP, which lets a residential connection with no static IP serve the home hostnames.",
       },
     ],
   },
@@ -178,7 +172,7 @@ export const devices: Device[] = [
         slug: "longhorn",
         name: "Longhorn",
         detail:
-          "Distributed block storage backing the cluster's PVCs, replicated across the control-plane and both worker nodes. Known gap: no off-cluster backup target is configured, it only has in-cluster replicas, so a cluster-wide event (not just one node) could still mean real data loss. Not yet resolved.",
+          "Distributed block storage backing the cluster's PVCs, replicated across the control-plane and both worker nodes. A daily job also backs the volume up to TrueNAS, outside the cluster, and keeps 30 copies.",
       },
       {
         slug: "mysql",
@@ -222,7 +216,7 @@ export const devices: Device[] = [
         slug: "alertmanager",
         name: "Alertmanager",
         detail:
-          "This is where the monitoring stack actually lives, so alert routing is centered here: fired alerts go out over Telegram via a plain authenticated webhook into Hermes/Bob's own webhook platform, registered deliver-only: it skips Bob's agent loop entirely, zero LLM calls per alert, just a direct template render straight to Telegram. group_by includes alertname/cluster/node plus disk/container/host specifically. Grouping only by the first three once meant multiple alert instances with different per-instance text got bundled into one notification with no text common across the group. Fixed by grouping on the differentiating labels too.",
+          "This is where the monitoring stack actually lives, so alert routing is centered here: fired alerts go straight to Telegram, with no agent or LLM in the path, so alerting still works when elitedesk is down. group_by includes alertname/cluster/node plus disk/container/host specifically. Grouping only by the first three once meant multiple alert instances with different per-instance text got bundled into one notification with no text common across the group. Fixed by grouping on the differentiating labels too.",
       },
       {
         slug: "grafana",
@@ -242,12 +236,6 @@ export const devices: Device[] = [
         detail: "Distributed tracing backend, part of the same observability stack as Loki/Prometheus/Grafana.",
       },
       {
-        slug: "uptime-kuma",
-        name: "Uptime Kuma",
-        detail:
-          "Simple external up/down checks, independent of the Prometheus/Grafana stack. Its kuma.db (829MB, monitor definitions, Telegram notification config, and all heartbeat history in one file) is backed up via SQLite's online-backup API, same reasoning as Grafana's db.",
-      },
-      {
         slug: "portainer-tspi",
         name: "Portainer",
         detail:
@@ -264,16 +252,16 @@ export const devices: Device[] = [
         detail: "System stats for this host, same role as elitedesk's Glances instance.",
       },
       {
-        slug: "promtail-tspi",
-        name: "Promtail",
+        slug: "alloy-tspi",
+        name: "Grafana Alloy",
         detail:
-          "Ships this host's own container logs into its local Loki, same role as elitedesk's Promtail but local, no network hop needed since Loki runs right here.",
+          "Collects this host's container logs into its local Loki. Replaced Promtail in December 2026.",
       },
       {
         slug: "blackbox-exporter",
         name: "blackbox-exporter",
         detail:
-          "Probes endpoints from the outside (HTTP/TCP/ICMP checks) rather than scraping an app's own metrics, used for things like confirming a service's /ping endpoint actually returns 200 without auth.",
+          "Probes endpoints from the outside (HTTP/TCP/ICMP checks) rather than scraping an app's own metrics. It took over the up/down checks of the sites and services from Uptime Kuma, and is also used for things like confirming a service's /ping endpoint actually returns 200 without auth.",
       },
       {
         slug: "graphite-exporter",
@@ -298,9 +286,9 @@ export const devices: Device[] = [
     items: [
       {
         slug: "ollama",
-        name: "Ollama (gemma4)",
+        name: "llama.cpp (gemma4)",
         detail:
-          "The local model, woken on demand via gpu-proxy rather than running 24/7. Gaming-guarded by a simple SSH lock-state poll (is the Windows session locked?) rather than process-detection. This machine is used almost exclusively for gaming, so 'unlocked' and 'actively gaming' are treated as the same signal.",
+          "The local model, woken on demand via gpu-proxy rather than running 24/7, with Ollama kept as the rollback. Gaming-guarded by a simple SSH lock-state poll (is the Windows session locked?) rather than process-detection. This machine is used almost exclusively for gaming, so 'unlocked' and 'actively gaming' are treated as the same signal.",
       },
       {
         slug: "apollo",
@@ -312,7 +300,7 @@ export const devices: Device[] = [
   },
   {
     model: "MacBook Air (M2)",
-    os: "macOS 26.6.2",
+    os: "macOS 27.3",
     why: "Doesn't run any live homelab service, but losing it means losing the age private key and the admin access needed to manage/recover everything else.",
     network: "On the Tailscale mesh like every other device, plus the credentials used to administer the rest of the fleet.",
     items: [
@@ -390,7 +378,7 @@ export const integrations: Integration[] = [
     usedIn: [
       { href: "#svc-gpu-proxy", label: "gpu-proxy" },
       { href: "#svc-claude-code-session", label: "This Claude Code session" },
-      { href: "#svc-ollama", label: "Ollama (gaming-guard poll)" },
+      { href: "#svc-ollama", label: "llama.cpp (gaming-guard poll)" },
     ],
   },
   {
@@ -427,7 +415,7 @@ export const integrations: Integration[] = [
   {
     slug: "cloudflare",
     name: "Cloudflare",
-    detail: "DNS provider for sacenpapier.org and all its subdomains. The DDNS timer calls Cloudflare's API directly to keep records pointed at the house's current IP.",
+    detail: "DNS provider for sacenpapier.org and all its subdomains. OPNsense updates the records that point at the house's current IP.",
     usedIn: [
       { href: "#svc-cloudflare-ddns", label: "Cloudflare DDNS" },
       { href: "#svc-sacenpapier-hub", label: "sacenpapier.org (hub)" },
@@ -448,7 +436,7 @@ export const integrations: Integration[] = [
   {
     slug: "telegram",
     name: "Telegram",
-    detail: "Where every alert actually lands, and also Hermes/Bob's current chat interface now that Discord has been disabled.",
+    detail: "Where every alert actually lands, sent directly by Alertmanager. Also the chat interface for Hermes/Bob.",
     usedIn: [
       { href: "#svc-alertmanager", label: "Alertmanager (Raspberry Pi)" },
       { href: "#svc-hermes-bob", label: "Hermes / Bob (EliteDesk)" },
@@ -457,15 +445,15 @@ export const integrations: Integration[] = [
   {
     slug: "openrouter",
     name: "OpenRouter",
-    detail: "Cloud LLM API used as a fallback when local Ollama inference isn't enough or the gaming PC is asleep. Usage/cost tracked directly on Homepage.",
-    usedIn: [{ href: "#svc-homepage", label: "Homepage" }],
+    detail: "Cloud LLM API that serves BotWhy's models.",
+    usedIn: [{ href: "#svc-botwhy", label: "BotWhy" }],
   },
   {
     slug: "reverse-proxy",
-    name: "Reverse proxy + Let's Encrypt",
+    name: "Traefik + Let's Encrypt",
     detail:
-      "The reverse proxy (nginx-proxy / nginx-proxy-manager, treated as one general entry rather than claiming specifics on internals not fully confirmed) routes *.sacenpapier.org subdomains to the right local service. TLS certs come from Let's Encrypt via certbot, confirmed running on its own systemd timer for automatic renewal.",
-    usedIn: [{ href: "#svc-nginx-proxy", label: "nginx-proxy" }],
+      "k3s's Traefik is the reverse proxy for the public hostnames. A certbot timer on elitedesk renews the Let's Encrypt certificate and loads it into the cluster.",
+    usedIn: [{ href: "#svc-k3s-control-plane", label: "k3s control-plane" }],
   },
   {
     slug: "age",

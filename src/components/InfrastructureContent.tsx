@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { projects } from "@/data/projects";
 import { strings, type Lang } from "@/lib/strings";
 import { infraApi, type InfraNode, type K3sData, type PodInfo } from "@/lib/infra";
 
 const PHYSICAL_NODES = [
   { key: "tselitedesk", hw: "HP EliteDesk 800 G2", os: "Ubuntu", services: ["Media stack", "gpu-proxy", "k3s control plane"] },
-  { key: "tswindows11", hw: "Gaming PC (RTX 5070)", os: "Windows 11", services: ["Ollama (RTX 5070)", "GPU inference"] },
+  { key: "tswindows11", hw: "Gaming PC (RTX 5080)", os: "Windows 11", services: ["llama.cpp (RTX 5080)", "GPU inference"] },
   { key: "tstruenas", hw: "Beelink ME Pro 2 · N95", os: "TrueNAS Scale", services: ["ZFS mirror RAID1", "4 TB storage", "NFS for k3s"] },
 ];
 
 const REMOTE_NODES = [
-  { key: "tspi", hw: "Raspberry Pi 4", os: "Raspberry Pi OS", role: "Monitoring", services: ["Prometheus", "Grafana", "Alertmanager"] },
+  { key: "tspi", hw: "Raspberry Pi 4", os: "Debian 13", role: "Monitoring", services: ["Prometheus", "Grafana", "Alertmanager"] },
   { key: "oci-node-1", hw: "OCI VM.Standard.A1 (ARM)", os: "Ubuntu", role: "k3s worker 1", services: ["k3s agent"] },
   { key: "oci-node-2", hw: "OCI VM.Standard.A1 (ARM)", os: "Ubuntu", role: "k3s worker 2", services: ["k3s agent"] },
 ];
@@ -63,7 +64,7 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
         <Stat value={loading ? null : `${onlineCount}/${nodes.length || 6}`} label={t.infraStatNodes} />
         <Stat value={loading ? null : (k3s?.pods.running ?? "—")} label={t.infraStatPods} highlight />
         <Stat value={loading ? null : (k3s?.nodes.length ?? "—")} label={t.infraStatK3sNodes} />
-        <Stat value="4" label={t.infraStatProjects} />
+        <Stat value={projects.length} label={t.infraStatProjects} />
       </div>
       <div className="mb-12 flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-600">
         <span className="relative flex h-1.5 w-1.5">
