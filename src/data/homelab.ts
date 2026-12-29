@@ -33,7 +33,7 @@ export const devices: Device[] = [
     os: "Ubuntu Server 24.04",
     why: "Main server, does two separate jobs, split below.",
     network:
-      "Tailscale-only for normal access. nginx-proxy here routes *.sacenpapier.org. One VPN tunnel handles outbound egress for a single downstream service; everything else stays mesh-only.",
+      "Tailscale-only for normal access. nginx-proxy here routes *.sacenpapier.org. Everything else stays mesh-only.",
     subgroups: [
       {
         name: "k3s control-plane",
