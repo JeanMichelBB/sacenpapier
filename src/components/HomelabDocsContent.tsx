@@ -13,7 +13,7 @@ function linkify(text: string): string {
   let out = text;
   INTEGRATION_NAMES.forEach(({ slug, name }) => {
     const re = new RegExp("\\b" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
-    out = out.replace(re, `<a href="#int-${slug}" class="text-[#FF8225] hover:underline">${name}</a>`);
+    out = out.replace(re, `<a href="#int-${slug}" class="text-[#8f4310] hover:underline">${name}</a>`);
   });
   return out;
 }
@@ -196,10 +196,8 @@ export function HomelabDocsContent() {
   }
 
   function pillClass(id: string) {
-    return `rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-      activeId === id
-        ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-        : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
+    return `border-b-2 py-1 text-xs font-medium transition-colors ${
+      activeId === id ? "border-[#8f4310] text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-900"
     }`;
   }
 
@@ -277,7 +275,7 @@ export function HomelabDocsContent() {
                         }
                         className={`block rounded-md px-2 py-1.5 text-xs transition-colors ${
                           activeId === g.id
-                            ? "bg-[#FF8225]/10 font-medium text-[#FF8225]"
+                            ? "bg-[#8f4310]/10 font-medium text-[#8f4310]"
                             : "font-medium text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-900"
                         }`}
                       >
@@ -297,7 +295,7 @@ export function HomelabDocsContent() {
                                 }}
                                 className={`rounded-md px-2 py-1 text-xs transition-colors ${
                                   activeId === s.id
-                                    ? "bg-[#FF8225]/10 font-medium text-[#FF8225]"
+                                    ? "bg-[#8f4310]/10 font-medium text-[#8f4310]"
                                     : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
                                 }`}
                               >
@@ -347,7 +345,7 @@ export function HomelabDocsContent() {
           <section key={dev.model} id={deviceId(i)} ref={registerDevice} className="mb-12 scroll-mt-20 border-t border-zinc-200 pt-6 first:border-t-0 first:pt-0 dark:border-zinc-800">
             <h3 className="text-lg font-medium text-zinc-900 dark:text-white">{dev.model}</h3>
             {dev.os && <div className="mb-2 text-xs text-zinc-400 dark:text-zinc-600">{dev.os}</div>}
-            <p className="mb-2 text-sm italic text-zinc-500 dark:text-zinc-500">{dev.why}</p>
+            <p className="mb-2 text-sm text-zinc-500 dark:text-zinc-500">{dev.why}</p>
             {dev.network && (
               <div
                 className="mb-5 rounded-lg bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400"
@@ -376,7 +374,7 @@ export function HomelabDocsContent() {
       <SectionHeading>Production</SectionHeading>
       <section id="dev-production" ref={registerDevice} className="mb-12 scroll-mt-20 border-t border-zinc-200 pt-6 dark:border-zinc-800">
         <h3 className="text-lg font-medium text-zinc-900 dark:text-white">Production</h3>
-        <p className="mb-5 text-sm italic text-zinc-500 dark:text-zinc-500">{production.why}</p>
+        <p className="mb-5 text-sm text-zinc-500 dark:text-zinc-500">{production.why}</p>
         {production.items
           .filter((it) => !q || it.name.toLowerCase().includes(q))
           .map((it) => (
@@ -388,7 +386,7 @@ export function HomelabDocsContent() {
       <SectionHeading>Integrations</SectionHeading>
       <section id="dev-integrations" ref={registerDevice} className="mb-12 scroll-mt-20 border-t border-zinc-200 pt-6 dark:border-zinc-800">
         <h3 className="text-lg font-medium text-zinc-900 dark:text-white">Integrations</h3>
-        <p className="mb-5 text-sm italic text-zinc-500 dark:text-zinc-500">
+        <p className="mb-5 text-sm text-zinc-500 dark:text-zinc-500">
           The connective layer: not a device, not an app, but what lets everything above actually talk to each other and the outside world.
         </p>
         {integrations
@@ -401,7 +399,7 @@ export function HomelabDocsContent() {
                 <div className="text-xs text-zinc-400 dark:text-zinc-600">
                   <b className="mb-1 block font-medium">Used in the homelab</b>
                   {it.usedIn.map((u) => (
-                    <a key={u.href} href={u.href} className="mr-3 text-[#FF8225] hover:underline">
+                    <a key={u.href} href={u.href} className="mr-3 text-[#8f4310] hover:underline">
                       {u.label}
                     </a>
                   ))}
@@ -444,12 +442,12 @@ function ServiceBlock({
         dangerouslySetInnerHTML={{ __html: linkify(item.detail) }}
       />
       {item.links && (
-        <a href={item.links} target="_blank" rel="noopener noreferrer" className="text-xs text-[#FF8225] hover:underline">
+        <a href={item.links} target="_blank" rel="noopener noreferrer" className="text-xs text-[#8f4310] hover:underline">
           {item.links}
         </a>
       )}
       {item.extLink && (
-        <a href={item.extLink.href} className="text-xs text-[#FF8225] hover:underline">
+        <a href={item.extLink.href} className="text-xs text-[#8f4310] hover:underline">
           Full doc: {item.extLink.label} →
         </a>
       )}

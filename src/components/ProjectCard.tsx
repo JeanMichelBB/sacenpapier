@@ -1,5 +1,4 @@
 import { Project } from "@/data/projects";
-import { getTagLayer, TAG_LAYER_DOT } from "@/lib/tagLayer";
 
 type Props = {
   project: Project;
@@ -21,13 +20,11 @@ export function ProjectCard({ project, selected, onSelect, hideStatus, liveLabel
 
   return (
     <div
-      className={`w-full rounded-xl border transition-colors ${
-        selected
-          ? "border-[#FF8225] bg-[#FF8225]/[0.08] dark:bg-[#FF8225]/10"
-          : "border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
+      className={`w-full border-t-2 transition-colors ${
+        selected ? "border-[#8f4310]" : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
       }`}
     >
-      <button onClick={onSelect} className="w-full p-4 text-left">
+      <button onClick={onSelect} className="w-full pt-3 pb-2 text-left">
         <div className="mb-3 flex items-center justify-between gap-3">
           <span className="font-medium text-zinc-900 dark:text-white">{project.name}</span>
           {!hideStatus && (
@@ -37,22 +34,13 @@ export function ProjectCard({ project, selected, onSelect, hideStatus, liveLabel
             </span>
           )}
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => {
-            const layer = getTagLayer(tag);
-            return (
-              <span
-                key={tag}
-                className="inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
-              >
-                {layer && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${TAG_LAYER_DOT[layer]}`} />}
-                {tag}
-              </span>
-            );
-          })}
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          {project.tags.map((tag) => (
+            <span key={tag} className="text-xs text-zinc-500">{tag}</span>
+          ))}
         </div>
       </button>
-      <div className="flex gap-4 border-t border-zinc-100 px-4 py-2.5 text-xs dark:border-zinc-800/60">
+      <div className="flex gap-4 pb-3 text-xs">
         <a
           href={project.url}
           target="_blank"

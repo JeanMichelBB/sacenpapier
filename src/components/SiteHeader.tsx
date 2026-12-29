@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { GithubLink } from "@/components/GithubLink";
 import { LinkedinLink } from "@/components/LinkedinLink";
@@ -27,7 +26,6 @@ function HeaderActions({ lang, onChangeLang }: BaseProps) {
       <LinkedinLink />
       <EmailLink />
       <LanguageToggle lang={lang} onChange={onChangeLang} />
-      <ThemeToggle />
     </div>
   );
 }

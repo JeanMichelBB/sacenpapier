@@ -60,13 +60,13 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
   return (
     <div>
       {/* Stat strip */}
-      <div className="mb-2 grid grid-cols-2 gap-4 rounded-xl border border-zinc-200 bg-white p-6 sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="mb-2 grid grid-cols-2 gap-4 border-y border-zinc-200 dark:border-zinc-800 py-5 text-center sm:grid-cols-4">
         <Stat value={loading ? null : `${onlineCount}/${nodes.length || 6}`} label={t.infraStatNodes} />
         <Stat value={loading ? null : (k3s?.pods.running ?? "—")} label={t.infraStatPods} highlight />
         <Stat value={loading ? null : (k3s?.nodes.length ?? "—")} label={t.infraStatK3sNodes} />
         <Stat value={projects.length} label={t.infraStatProjects} />
       </div>
-      <div className="mb-12 flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-600">
+      <div className="mb-12 flex items-center justify-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-600">
         <span className="relative flex h-1.5 w-1.5">
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-400" />
         </span>
@@ -78,8 +78,8 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
         <h2 className="mb-2 text-sm font-medium text-zinc-500">{t.infraNetworkTitle}</h2>
         <p className="mb-6 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t.infraNetworkDesc}</p>
 
-        <div className="mb-3 overflow-x-auto rounded-xl border border-zinc-200 bg-gradient-to-b from-white to-zinc-50/60 p-6 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-900/40">
-          <div className="flex min-w-max items-center gap-0 sm:min-w-0">
+        <div className="mb-6 overflow-x-auto py-2">
+          <div className="mx-auto flex w-max items-center gap-0">
             <FlowNode label="Internet" sub="WAN" variant="external" />
             <Arrow />
             <FlowNode label="ISP Router" sub="DHCP / gateway" />
@@ -90,7 +90,7 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
           {PHYSICAL_NODES.map((n) => (
             <NodeCard key={n.key} hw={n.hw} os={n.os} services={n.services} online={byName[n.key]?.online} loading={loading} />
           ))}
@@ -102,7 +102,7 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
         <h2 className="mb-2 text-sm font-medium text-zinc-500">{t.infraTailscaleTitle}</h2>
         <p className="mb-6 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t.infraTailscaleDesc}</p>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
           {REMOTE_NODES.map((n) => (
             <NodeCard key={n.key} hw={n.hw} os={n.os} role={n.role} services={n.services} online={byName[n.key]?.online} loading={loading} />
           ))}
@@ -114,8 +114,8 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
         <h2 className="mb-2 text-sm font-medium text-zinc-500">{t.infraK3sTitle}</h2>
         <p className="mb-6 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t.infraK3sDesc}</p>
 
-        <div className="mb-3 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-6">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <span className="hidden text-xs text-zinc-400 dark:text-zinc-600 sm:block">{t.infraRerouteHint}</span>
             <button
               onClick={rotatePod}
@@ -129,7 +129,7 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
               </svg>
             </button>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
             {CLUSTER_NODES.map((n) => (
               <ClusterNode
                 key={n.key}
@@ -145,7 +145,7 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
         </div>
 
         {k3s && (
-          <div className="flex flex-wrap gap-8 rounded-xl border border-zinc-200 bg-white px-6 py-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="grid grid-cols-4 gap-4 border-y border-zinc-200 dark:border-zinc-800 py-4 text-center">
             <PodStat label={t.infraTotal} value={k3s.pods.total} />
             <PodStat label={t.infraRunning} value={k3s.pods.running} highlight />
             <PodStat label={t.infraPending} value={k3s.pods.pending} />
@@ -185,13 +185,11 @@ function FlowNode({
       className={`relative flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 font-mono transition-colors ${
         variant === "external"
           ? "border-dashed border-zinc-300 bg-transparent dark:border-zinc-700"
-          : isFirewall
-            ? "border-green-300/70 bg-green-50/70 shadow-[0_0_0_3px_rgba(74,222,128,0.08)] dark:border-green-800/60 dark:bg-green-950/20"
-            : "border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/60"
+          : "border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/60"
       }`}
     >
       {isFirewall && (
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 text-green-600 dark:text-green-400">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 text-zinc-500">
           <path
             d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"
             stroke="currentColor"
@@ -230,14 +228,14 @@ function NodeCard({ hw, os, role, services, online, loading }: {
   hw: string; os: string; role?: string; services: string[]; online?: boolean; loading?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3.5 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
+    <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
       <div className="mb-0.5 flex items-center gap-2">
         <LiveDot online={online} loading={loading} />
         <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{hw}</span>
       </div>
       <div className="mb-1 ml-4 font-mono text-xs text-zinc-400 dark:text-zinc-500">{os}</div>
       {role && <div className="mb-2 ml-4 text-xs font-medium text-zinc-500 dark:text-zinc-500">{role}</div>}
-      <ul className="space-y-1 text-xs text-zinc-500 dark:text-zinc-500">
+      <ul className="ml-4 space-y-1 text-xs text-zinc-500 dark:text-zinc-500">
         {services.map((s) => (
           <li key={s} className="flex gap-1.5">
             <span className="select-none text-zinc-300 dark:text-zinc-700">·</span>
@@ -253,12 +251,12 @@ function ClusterNode({ hw, role, online, serving, loading, servingLabel }: {
   hw: string; role: string; online?: boolean; serving?: boolean; loading?: boolean; servingLabel: string;
 }) {
   return (
-    <div className={`rounded-xl border px-4 py-3.5 transition-colors ${serving ? "border-green-300 bg-green-50 dark:border-green-900/60 dark:bg-green-950/20" : "border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"}`}>
+    <div className={`border-t-2 pt-3 transition-colors ${serving ? "border-green-400" : "border-zinc-200 dark:border-zinc-800"}`}>
       <div className="mb-0.5 flex items-center gap-2">
         <LiveDot online={online} loading={loading} />
         <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{hw}</span>
       </div>
-      <div className={`mt-2 ml-4 inline-block rounded-md px-1.5 py-0.5 font-mono text-xs ${serving ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400" : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500"}`}>
+      <div className={`mt-2 ml-4 font-mono text-xs ${serving ? "text-green-600 dark:text-green-400" : "text-zinc-500"}`}>
         {role}
       </div>
       {serving && <div className="mt-1.5 ml-4 font-mono text-xs text-green-600 dark:text-green-400">{servingLabel}</div>}

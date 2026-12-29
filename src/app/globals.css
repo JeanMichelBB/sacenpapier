@@ -7,13 +7,27 @@ html {
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f3ede2;
+  --foreground: #2b1d0e;
+  color-scheme: light;
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+/* One theme: kraft paper. The neutral and status colours are remapped to brown shades. */
+@theme {
+  --color-white: #f3ede2;
+  --color-paper: #fffdf8;
+  --color-zinc-50: #efe7d8;
+  --color-zinc-100: #e9dfcc;
+  --color-zinc-200: #d9cbb0;
+  --color-zinc-300: #a4845a;
+  --color-zinc-400: #6b5133;
+  --color-zinc-500: #5c4427;
+  --color-zinc-600: #4b371f;
+  --color-zinc-700: #402e19;
+  --color-zinc-800: #342413;
+  --color-zinc-900: #2b1d0e;
+  --color-zinc-950: #1f140a;
+  --color-green-600: #35602a;
 }
 
 @theme inline {

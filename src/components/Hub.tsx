@@ -41,6 +41,13 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
   const { lang, changeLang } = useLang();
   const [activeView, setActiveView] = useState<"projects" | "about" | "infrastructure" | "homelabDocs" | "writing">("projects");
   const [selectedSlug, setSelectedSlug] = useState(projects[0].slug);
+  const [endpoints, setEndpoints] = useState<Record<string, number | null>>({});
+  useEffect(() => {
+    fetch("/api/endpoints")
+      .then((r) => r.json())
+      .then(setEndpoints)
+      .catch(() => {});
+  }, []);
   const [backendPing, setBackendPing] = useState<{ name: string; ms: number | null; ok: boolean }[] | null>(null);
   const [pingTick, setPingTick] = useState(0);
   const [pinging, setPinging] = useState(true);
@@ -154,11 +161,9 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
   const writingPageCount = Math.max(1, Math.ceil(filteredWriting.length / WRITING_PER_PAGE));
   const pagedWriting = filteredWriting.slice(writingPage * WRITING_PER_PAGE, (writingPage + 1) * WRITING_PER_PAGE);
   const chipClass = (active: boolean) =>
-    `rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
+    `border-b-2 py-1 text-xs font-medium transition-colors ${
       active
-        ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-        : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-    }`;
+        ? "border-[#8f4310] text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-900"}`;
 
   const writingSection = (
     <section>
@@ -211,14 +216,12 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
           </div>
         )}
       </div>
-      <div className="mb-4 flex flex-wrap items-center gap-1.5">
+      <div className="mb-4 flex flex-wrap items-center gap-4">
         <button
           onClick={() => setSkillFilterOpen((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 border-b-2 py-0.5 text-xs font-medium transition-colors ${
             skillFilterOpen
-              ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-              : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-          }`}
+              ? "border-[#8f4310] text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 6h16M7 12h10M10 18h4" />
@@ -231,7 +234,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
               setWritingSkill(null);
               setWritingPage(0);
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-[#FF8225] bg-[#FF8225]/10 px-2.5 py-0.5 text-xs font-medium text-[#FF8225]"
+            className="inline-flex items-center gap-1 border-b-2 border-[#8f4310] py-0.5 text-xs font-medium text-[#8f4310]"
           >
             {writingSkill}
             <span aria-hidden>×</span>
@@ -239,7 +242,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
         )}
       </div>
       {skillFilterOpen && (
-        <div className="mb-4 flex flex-wrap gap-1.5">
+        <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2">
           <button
             onClick={() => {
               setWritingSkill(null);
@@ -281,7 +284,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
         {t.projects}
       </h2>
       <p className="mb-3 text-xs text-zinc-400 dark:text-zinc-600">{t.projectPreviewHint}</p>
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+      <div className="mb-6 grid gap-x-8 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
         {projects.map((project) => (
           <ProjectCard
             key={project.slug}
@@ -293,7 +296,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
           />
         ))}
       </div>
-      <ProjectPreview project={selectedProject} lang={lang} liveLabel={t.live} sourceLabel={t.source} />
+      <ProjectPreview project={selectedProject} lang={lang} />
 
       {(() => {
         const ping = backendPing?.find((p) => p.name === selectedProject.name) ?? null;
@@ -304,7 +307,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
           </svg>
         );
         return (
-          <div className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mt-6 border-y border-zinc-200 dark:border-zinc-800 py-5">
             <div className="mb-4 flex items-center gap-2">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-400" />
@@ -313,7 +316,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
                 {selectedProject.name}, {t.backendStatLatency}
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-3 gap-4">
               <div>
                 <div className="flex h-8 items-center">
                   {pinging ? (
@@ -342,15 +345,10 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
                 <div className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-600">{t.backendStatStatus}</div>
               </div>
               <div>
-                <div className="flex h-8 items-center text-2xl font-medium font-mono tabular-nums text-zinc-900 dark:text-white">{selectedProject.endpoints}</div>
-                <div className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-600">{t.backendStatEndpoints}*</div>
-              </div>
-              <div>
-                <div className="flex h-8 items-center text-2xl font-medium font-mono tabular-nums text-zinc-900 dark:text-white">{selectedProject.commits}</div>
-                <div className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-600">{t.backendStatCommits}*</div>
+                <div className="flex h-8 items-center text-2xl font-medium font-mono tabular-nums text-zinc-900 dark:text-white">{endpoints[selectedProject.name] ?? "—"}</div>
+                <div className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-600">{t.backendStatEndpoints}</div>
               </div>
             </div>
-            <p className="mt-4 text-xs text-zinc-400 dark:text-zinc-600">* {t.snapshotNote}</p>
           </div>
         );
       })()}
@@ -378,6 +376,13 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
     </section>
   );
 
+  const tabClass = (active: boolean) =>
+    `-mb-px shrink-0 rounded-t-lg border border-b-0 px-4 py-2 text-sm font-medium transition-colors ${
+      active
+        ? "border-zinc-200 bg-paper text-zinc-900 shadow-[inset_0_2px_0_#8f4310] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
+        : "border-transparent text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+    }`;
+
   return (
     <div className="min-h-screen bg-white text-zinc-900 dark:bg-zinc-950 dark:text-white">
       <Suspense>
@@ -396,72 +401,40 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
         <SiteHeader variant="home" lang={lang} onChangeLang={changeLang} />
 
         {/* Page nav */}
-        <div className="mb-8 flex flex-wrap items-center gap-2">
+        <div className="flex overflow-x-auto overflow-y-hidden border-b border-zinc-200 px-2 dark:border-zinc-800">
           <button
             onClick={() => setActiveView("projects")}
-            className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-              activeView === "projects"
-                ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-                : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-            }`}
+            className={tabClass(activeView === "projects")}
           >
             {t.projects}
           </button>
-          <Link
-            href="/infrastructure"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveView(activeView === "infrastructure" ? "projects" : "infrastructure");
-            }}
-            className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-              activeView === "infrastructure"
-                ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-                : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-            }`}
+          <button
+            onClick={() => setActiveView("infrastructure")}
+            className={tabClass(activeView === "infrastructure")}
           >
             {t.infrastructure}
-          </Link>
-          <Link
-            href="/documentation"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveView(activeView === "homelabDocs" ? "projects" : "homelabDocs");
-            }}
-            className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-              activeView === "homelabDocs"
-                ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-                : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-            }`}
+          </button>
+          <button
+            onClick={() => setActiveView("homelabDocs")}
+            className={tabClass(activeView === "homelabDocs")}
           >
             {t.homelabDocsNav}
-          </Link>
+          </button>
           <button
-            onClick={() => setActiveView(activeView === "writing" ? "projects" : "writing")}
-            className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-              activeView === "writing"
-                ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-                : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-            }`}
+            onClick={() => setActiveView("writing")}
+            className={tabClass(activeView === "writing")}
           >
             {t.writingNav}
           </button>
-          <Link
-            href="/about"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveView(activeView === "about" ? "projects" : "about");
-            }}
-            className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-              activeView === "about"
-                ? "border-[#FF8225] bg-[#FF8225] text-zinc-950"
-                : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
-            }`}
+          <button
+            onClick={() => setActiveView("about")}
+            className={tabClass(activeView === "about")}
           >
             {t.aboutNav}
-          </Link>
+          </button>
         </div>
 
-        <main className="flex flex-col gap-12">
+        <main className="flex flex-col gap-12 rounded-b-xl border border-t-0 border-zinc-200 bg-paper px-4 py-8 sm:px-6">
           {activeView === "about" ? (
             <AboutContent lang={lang} />
           ) : activeView === "infrastructure" ? (

@@ -18,15 +18,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/", ...noLongCache },
-      { source: "/about", ...noLongCache },
-      { source: "/infrastructure", ...noLongCache },
-      { source: "/documentation", ...noLongCache },
       { source: "/postmortems/:slug", ...noLongCache },
       { source: "/updates/:slug", ...noLongCache },
     ];
   },
   async redirects() {
     return [
+      { source: "/about", destination: "/?tab=about", permanent: false },
+      { source: "/infrastructure", destination: "/?tab=infrastructure", permanent: false },
+      { source: "/documentation", destination: "/?tab=homelabDocs", permanent: false },
       { source: "/postmortems", destination: "/?tab=writing", permanent: false },
       { source: "/updates", destination: "/?tab=writing", permanent: false },
     ];
