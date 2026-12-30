@@ -2,19 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Project } from "@/data/projects";
-import { Lang } from "@/lib/strings";
 
 type Props = {
   project: Project;
-  lang: Lang;
 };
 
-export function ProjectPreview({ project, lang }: Props) {
+export function ProjectPreview({ project }: Props) {
   return (
     <div className="border-t border-zinc-200 dark:border-zinc-800">
       <div className="py-3">
         <div className="font-mono text-xs text-zinc-400 dark:text-zinc-600">{project.url.replace("https://", "")}</div>
-        <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">{project.description[lang]}</p>
+        <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">{project.description}</p>
       </div>
       <ScaledFrame src={project.url} title={project.name} />
     </div>

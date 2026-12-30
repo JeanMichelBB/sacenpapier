@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { projects } from "@/data/projects";
-import { strings, type Lang } from "@/lib/strings";
+import { strings } from "@/lib/strings";
 import { infraApi, type InfraNode, type K3sData, type PodInfo } from "@/lib/infra";
 
 const PHYSICAL_NODES = [
@@ -23,7 +23,7 @@ const CLUSTER_NODES = [
   { key: "oci-node-2", hw: "OCI VM.Standard.A1 (ARM)", role: "worker 2", nodeName: "oci-node-2" },
 ];
 
-export function InfrastructureContent({ lang }: { lang: Lang }) {
+export function InfrastructureContent() {
   const [nodes, setNodes] = useState<InfraNode[]>([]);
   const [k3s, setK3s] = useState<K3sData | null>(null);
   const [pod, setPod] = useState<PodInfo | null>(null);
@@ -53,7 +53,7 @@ export function InfrastructureContent({ lang }: { lang: Lang }) {
     infraApi.pod().then(setPod).catch(console.error).finally(() => setSpinning(false));
   }
 
-  const t = strings[lang];
+  const t = strings;
   const byName = Object.fromEntries(nodes.map((n) => [n.name, n]));
   const onlineCount = nodes.filter((n) => n.online).length;
 

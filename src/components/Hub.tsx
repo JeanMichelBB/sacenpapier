@@ -6,6 +6,7 @@ import Link from "next/link";
 import { projects } from "@/data/projects";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectPreview } from "@/components/ProjectPreview";
+import { HomeContent } from "@/components/HomeContent";
 import { AboutContent } from "@/components/AboutContent";
 import { InfrastructureContent } from "@/components/InfrastructureContent";
 import { HomelabDocsContent } from "@/components/HomelabDocsContent";
@@ -13,7 +14,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { PodBadge } from "@/components/PodBadge";
 import { PostCard } from "@/components/PostCard";
 import { strings } from "@/lib/strings";
-import { useLang } from "@/lib/useLang";
 import { basePathFor, type WritingEntry, type PostKind } from "@/lib/writing";
 import { skills as skillList } from "@/data/skills";
 
@@ -38,8 +38,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
   const [writingType, setWritingType] = useState<PostKind | "all">("all");
   const [writingSkill, setWritingSkill] = useState<string | null>(null);
   const [skillFilterOpen, setSkillFilterOpen] = useState(false);
-  const { lang, changeLang } = useLang();
-  const [activeView, setActiveView] = useState<"projects" | "about" | "infrastructure" | "homelabDocs" | "writing">("projects");
+  const [activeView, setActiveView] = useState<"home" | "projects" | "about" | "infrastructure" | "homelabDocs" | "writing">("home");
   const [selectedSlug, setSelectedSlug] = useState(projects[0].slug);
   const [endpoints, setEndpoints] = useState<Record<string, number | null>>({});
   useEffect(() => {
@@ -66,7 +65,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
-    if (tab === "infrastructure" || tab === "about" || tab === "homelabDocs" || tab === "writing") {
+    if (tab === "infrastructure" || tab === "projects" || tab === "about" || tab === "homelabDocs" || tab === "writing") {
       setActiveView(tab);
     }
     didInit.current = true;
@@ -115,7 +114,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
   useEffect(() => {
     if (!didInit.current) return;
     const params = new URLSearchParams();
-    if (activeView !== "projects") params.set("tab", activeView);
+    if (activeView !== "home") params.set("tab", activeView);
     const qs = params.toString();
     window.history.replaceState(null, "", qs ? `/?${qs}` : "/");
   }, [activeView]);
@@ -148,7 +147,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
     };
   }, []);
 
-  const t = strings[lang];
+  const t = strings;
 
   const selectedProject = projects.find((p) => p.slug === selectedSlug) ?? projects[0];
 
@@ -296,7 +295,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
           />
         ))}
       </div>
-      <ProjectPreview project={selectedProject} lang={lang} />
+      <ProjectPreview project={selectedProject} />
 
       {(() => {
         const ping = backendPing?.find((p) => p.name === selectedProject.name) ?? null;
@@ -398,7 +397,7 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
           </div>
         )}
         {/* Header */}
-        <SiteHeader variant="home" lang={lang} onChangeLang={changeLang} />
+        <SiteHeader variant="home" onHome={() => setActiveView("home")} />
 
         {/* Page nav */}
         <div className="flex overflow-x-auto overflow-y-hidden border-b border-zinc-200 px-2 dark:border-zinc-800">
@@ -435,10 +434,10 @@ export function Hub({ writing }: { writing: WritingEntry[] }) {
         </div>
 
         <main className="flex flex-col gap-12 rounded-b-xl border border-t-0 border-zinc-200 bg-paper px-4 py-8 sm:px-6">
-          {activeView === "about" ? (
-            <AboutContent lang={lang} />
+          {activeView === "home" ? <HomeContent /> : activeView === "about" ? (
+            <AboutContent />
           ) : activeView === "infrastructure" ? (
-            <InfrastructureContent lang={lang} />
+            <InfrastructureContent />
           ) : activeView === "homelabDocs" ? (
             <HomelabDocsContent />
           ) : activeView === "writing" ? (

@@ -1,51 +1,49 @@
+import { Fragment } from "react";
 import Link from "next/link";
-import { strings, type Lang } from "@/lib/strings";
+import { strings } from "@/lib/strings";
 import { projects } from "@/data/projects";
 import { skills } from "@/data/skills";
 
-export function AboutContent({ lang }: { lang: Lang }) {
-  const t = strings[lang];
+export function AboutContent() {
+  const t = strings;
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-zinc-500 dark:text-zinc-500">{t.status}</p>
-
-      {t.aboutText.map((paragraph, i) => (
-        <p key={i} className="text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {paragraph}
-        </p>
-      ))}
-
-      <div className="mt-8">
-        <h2 className="mb-3 text-sm font-medium text-zinc-500">
-          {t.aboutProjectsTitle}
-        </h2>
-        <div className="flex flex-col gap-3">
-          {projects.map((project) => (
-            <a
-              key={project.slug}
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
-            >
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <span className="font-medium text-zinc-900 dark:text-white">{project.name}</span>
-                <span className="shrink-0 text-xs font-medium text-zinc-500 dark:text-zinc-500">{t.live}</span>
-              </div>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">{project.description[lang]}</p>
-            </a>
+    <div className="flex flex-col gap-8">
+      <div>
+        <p className="mb-4 text-lg leading-relaxed text-zinc-900">{t.aboutIntro}</p>
+        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[5rem_1fr]">
+          {t.aboutFacts.map(([label, value]) => (
+            <Fragment key={label}>
+              <dt className="text-zinc-400">{label}</dt>
+              <dd className="mb-2 text-zinc-600 sm:mb-0">{value}</dd>
+            </Fragment>
           ))}
-        </div>
+        </dl>
       </div>
 
-      <div className="mt-8">
-        <h2 className="mb-3 text-sm font-medium text-zinc-500">{t.aboutStackTitle}</h2>
-        <div className="flex flex-wrap gap-2">
+      <div>
+        <h2 className="mb-2 text-sm font-medium text-zinc-500">{t.aboutProjectsTitle}</h2>
+        {projects.map((project) => (
+          <a
+            key={project.slug}
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group grid gap-x-6 border-t border-zinc-200 py-3 sm:grid-cols-[5rem_1fr]"
+          >
+            <span className="text-sm font-medium text-zinc-900 group-hover:underline">{project.name}</span>
+            <span className="text-sm text-zinc-600">{project.description}</span>
+          </a>
+        ))}
+      </div>
+
+      <div>
+        <h2 className="mb-2 text-sm font-medium text-zinc-500">{t.aboutStackTitle}</h2>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {skills.map((skill) => (
             <Link
               key={skill.label}
               href={`/updates?skill=${encodeURIComponent(skill.label)}`}
-              className="rounded-md border border-zinc-200 px-3 py-1 text-xs font-medium text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
+              className="text-sm text-zinc-600 underline decoration-zinc-200 underline-offset-4 hover:decoration-zinc-500"
             >
               {skill.label}
             </Link>

@@ -3,35 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { LanguageToggle } from "@/components/LanguageToggle";
 import { GithubLink } from "@/components/GithubLink";
 import { LinkedinLink } from "@/components/LinkedinLink";
 import { EmailLink } from "@/components/EmailLink";
 import { BackLink } from "@/components/BackLink";
-import { strings, type Lang } from "@/lib/strings";
-
-type BaseProps = {
-  lang: Lang;
-  onChangeLang: (lang: Lang) => void;
-};
+import { strings } from "@/lib/strings";
 
 type Props =
-  | (BaseProps & { variant: "home" })
-  | (BaseProps & { variant: "sub"; title?: string; titleBadge?: boolean; backBehavior?: "home" | "history" });
+  | { variant: "home"; onHome: () => void }
+  | { variant: "sub"; title?: string; titleBadge?: boolean; backBehavior?: "home" | "history" };
 
-function HeaderActions({ lang, onChangeLang }: BaseProps) {
+function HeaderActions() {
   return (
     <div className="flex items-center gap-2 sm:shrink-0">
       <GithubLink />
       <LinkedinLink />
       <EmailLink />
-      <LanguageToggle lang={lang} onChange={onChangeLang} />
     </div>
   );
 }
 
 export function SiteHeader(props: Props) {
-  const t = strings[props.lang];
+  const t = strings;
   const [crushed, setCrushed] = useState(false);
 
   if (props.variant === "sub") {
@@ -59,7 +52,7 @@ export function SiteHeader(props: Props) {
             </h1>
           )}
         </div>
-        <HeaderActions lang={props.lang} onChangeLang={props.onChangeLang} />
+        <HeaderActions />
       </header>
     );
   }
@@ -68,7 +61,9 @@ export function SiteHeader(props: Props) {
     <header className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 className="mb-2 flex items-center gap-3 text-3xl font-medium">
-          sacenpapier.org
+          <button onClick={props.onHome} className="underline-offset-4 hover:underline">
+            sacenpapier.org
+          </button>
           <button
             onClick={() => setCrushed(true)}
             aria-label="sacenpapier easter egg"
@@ -85,7 +80,7 @@ export function SiteHeader(props: Props) {
         </h1>
         <p className="max-w-md text-zinc-600 dark:text-zinc-400">{t.tagline}</p>
       </div>
-      <HeaderActions lang={props.lang} onChangeLang={props.onChangeLang} />
+      <HeaderActions />
     </header>
   );
 }
